@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Millbank Motors — used cars in West London (demo)</title>
+<meta name="description" content="Concept website for a fictional used car dealership: stock filters, finance calculator and enquiry form.">
+<meta property="og:title" content="Millbank Motors, concept website">
+<meta property="og:image" content="https://gjgyy1331.github.io/millbank-motors/screenshots/1-home.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232f6f6a'/><text x='16' y='22' font-family='sans-serif' font-size='18' font-weight='700' text-anchor='middle' fill='white'>M</text></svg>">
+<style>
+  :root { --ink:#1f2a2e; --soft:#f6f3ee; --card:#ffffff; --line:#e4ddd2; --muted:#6b7274; --teal:#2f6f6a; --teal-dark:#245652; --clay:#c96f4a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--soft); color:var(--ink); line-height:1.65; }
+  a { color:inherit; }
+  .wrap { max-width:1140px; margin:0 auto; padding:0 24px; }
+
+  header { background:var(--soft); position:sticky; top:0; z-index:20; border-bottom:1px solid var(--line); }
+  header .wrap { display:flex; align-items:center; justify-content:space-between; height:70px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.05rem; text-decoration:none; }
+  .brand .mark { width:30px; height:30px; border-radius:8px; background:var(--teal); color:#fff; display:grid; place-items:center; font-size:.9rem; }
+  nav { display:flex; gap:24px; align-items:center; }
+  nav a { text-decoration:none; color:var(--muted); font-size:.95rem; }
+  nav a:hover { color:var(--ink); }
+  .phone { background:var(--teal); color:#fff !important; padding:9px 16px; border-radius:8px; }
+  .menu-btn { display:none; background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--ink); }
+
+  .hero { padding:80px 0 70px; }
+  .hero .wrap { display:grid; grid-template-columns:1.1fr 1fr; gap:50px; align-items:center; }
+  .pill { display:inline-block; background:#e3efed; color:var(--teal-dark); padding:6px 12px; border-radius:20px; font-size:.85rem; font-weight:600; margin-bottom:18px; }
+  .hero h1 { font-size:clamp(2.1rem,4.6vw,3.3rem); line-height:1.12; letter-spacing:-.5px; margin-bottom:18px; }
+  .hero p.lead { color:var(--muted); font-size:1.1rem; max-width:520px; margin-bottom:28px; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; }
+  .btn { display:inline-block; padding:13px 22px; border-radius:10px; font-weight:600; text-decoration:none; border:1px solid transparent; cursor:pointer; font-size:.96rem; font-family:inherit; }
+  .btn-main { background:var(--teal); color:#fff; }
+  .btn-main:hover { background:var(--teal-dark); }
+  .btn-soft { background:#fff; border-color:var(--line); color:var(--ink); }
+  .hero-card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px; box-shadow:0 18px 40px rgba(31,42,46,.07); }
+  .hero-card h3 { font-size:1rem; margin-bottom:14px; }
+  .hero-card .row { display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px dashed var(--line); font-size:.95rem; }
+  .hero-card .row:last-child { border:none; }
+  .hero-card .row span:last-child { font-weight:600; }
+  .hero-card .note { font-size:.85rem; color:var(--muted); margin-top:12px; }
+
+  section.block { padding:70px 0; }
+  .eyebrow { color:var(--clay); font-size:.85rem; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; margin-bottom:8px; }
+  h2 { font-size:2rem; letter-spacing:-.3px; margin-bottom:10px; }
+  .sub { color:var(--muted); max-width:640px; margin-bottom:34px; }
+
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px; align-items:center; }
+  .chip { background:#fff; border:1px solid var(--line); padding:8px 15px; border-radius:20px; cursor:pointer; font-size:.9rem; font-family:inherit; color:var(--muted); }
+  .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .sort { margin-left:auto; padding:8px 12px; border-radius:10px; border:1px solid var(--line); font-family:inherit; background:#fff; }
+
+  .cars { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:22px; }
+  .car { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; transition:transform .25s, box-shadow .25s; opacity:0; transform:translateY(12px); }
+  .car.in { opacity:1; transform:none; }
+  .car:hover { transform:translateY(-3px); box-shadow:0 14px 30px rgba(31,42,46,.08); }
+  .car .pic { height:190px; display:flex; align-items:center; justify-content:center; font-size:3.4rem; position:relative; }
+  .car .pic img { width:100%; height:100%; object-fit:cover; object-position:50% 70%; display:block; }
+  .car .badge { position:absolute; top:12px; left:12px; background:#fff; padding:4px 10px; border-radius:8px; font-size:.75rem; font-weight:700; color:var(--teal-dark); }
+  .car .body { padding:18px 18px 20px; }
+  .car h3 { font-size:1.05rem; margin-bottom:4px; }
+  .car .specs { color:var(--muted); font-size:.88rem; margin-bottom:14px; }
+  .car .foot { display:flex; justify-content:space-between; align-items:center; }
+  .price { font-weight:800; font-size:1.25rem; }
+  .price small { display:block; font-size:.75rem; color:var(--muted); font-weight:500; }
+  .btn-sm { padding:8px 14px; border-radius:9px; background:var(--teal); color:#fff; border:none; cursor:pointer; font-family:inherit; font-size:.88rem; font-weight:600; }
+  .btn-sm:hover { background:var(--teal-dark); }
+  .none { color:var(--muted); padding:30px 0; }
+
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; }
+  .step { background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; }
+  .step .n { width:34px; height:34px; border-radius:50%; background:#e3efed; color:var(--teal-dark); font-weight:700; display:grid; place-items:center; margin-bottom:14px; }
+  .step h3 { margin-bottom:6px; font-size:1.02rem; }
+  .step p { color:var(--muted); font-size:.93rem; }
+
+  .calc { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start; }
+  .calc .panel { background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px; display:grid; gap:14px; }
+  .calc label { font-size:.88rem; color:var(--muted); display:block; margin-bottom:5px; }
+  .calc input[type=range] { width:100%; accent-color:var(--teal); }
+  .calc select { width:100%; padding:11px; border-radius:10px; border:1px solid var(--line); font-family:inherit; background:#fff; }
+  .result { font-size:2rem; font-weight:800; }
+  .result small { font-size:.9rem; color:var(--muted); font-weight:500; display:block; }
+
+  .faq details { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-bottom:10px; }
+  .faq summary { cursor:pointer; font-weight:600; list-style:none; }
+  .faq summary::after { content:"+"; float:right; color:var(--muted); }
+  .faq details[open] summary::after { content:"–"; }
+  .faq p { color:var(--muted); margin-top:10px; font-size:.95rem; }
+
+  .reviews { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; }
+  .rev { background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px; }
+  .rev .stars { color:var(--clay); letter-spacing:2px; font-size:.95rem; }
+  .rev p { margin:10px 0 14px; color:var(--ink); font-size:.96rem; }
+  .rev b { font-size:.88rem; color:var(--muted); font-weight:600; }
+
+  .visit { display:grid; grid-template-columns:1fr 1fr; gap:40px; }
+  .visit .info p { margin-bottom:12px; color:var(--muted); }
+  .visit .info b { color:var(--ink); }
+  form.enq { background:#fff; border:1px solid var(--line); border-radius:16px; padding:26px; display:grid; gap:12px; }
+  form.enq input, form.enq select, form.enq textarea { width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:10px; font:inherit; background:var(--soft); }
+  form.enq textarea { min-height:90px; resize:vertical; }
+  .ok { color:var(--teal-dark); font-weight:600; min-height:1.4em; }
+
+  footer { border-top:1px solid var(--line); padding:34px 0; color:var(--muted); font-size:.88rem; }
+  footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+
+  @media (max-width:860px) {
+    nav { display:none; }
+    nav.open { display:flex; flex-direction:column; position:absolute; top:70px; left:0; right:0; background:var(--soft); padding:18px 24px; border-bottom:1px solid var(--line); gap:16px; }
+    .menu-btn { display:block; }
+    .hero .wrap, .calc, .visit { grid-template-columns:1fr; }
+    .sort { margin-left:0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark">M</span> Millbank Motors</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+    <nav id="nav">
+      <a href="#stock">Cars</a>
+      <a href="#how">How it works</a>
+      <a href="#finance">Finance</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#faq">FAQ</a>
+      <a class="phone" href="#visit">Visit us</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="pill">Family-run since 2009 · West London</span>
+      <h1>Good used cars, from people who actually check them.</h1>
+      <p class="lead">We're a small team in Acton. Every car goes through our own inspection, and you can come and drive it before you decide. No pressure, no hidden fees.</p>
+      <div class="cta">
+        <a class="btn btn-main" href="#stock">Browse cars</a>
+        <a class="btn btn-soft" href="#visit">Book a test drive</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <img src="assets/car-showroom.webp" alt="Inside the showroom" style="width:100%;height:190px;object-fit:cover;border-radius:12px;margin-bottom:16px;">
+      <h3>This week at the showroom</h3>
+      <div class="row"><span>Cars in stock</span><span>48</span></div>
+      <div class="row"><span>Test drives booked</span><span>17</span></div>
+      <div class="row"><span>Average rating</span><span>4.8 / 5</span></div>
+      <div class="row"><span>Warranty on every car</span><span>12 months</span></div>
+      <p class="note">Numbers are illustrative for this demo.</p>
+    </div>
+  </div>
+</div>
+
+<section class="block" id="stock">
+  <div class="wrap">
+    <div class="eyebrow">Stock</div>
+    <h2>Cars we'd buy ourselves</h2>
+    <p class="sub">Every car is inspected before it goes on sale. Use the filters to narrow it down.</p>
+    <div class="filters" id="filters">
+      <button class="chip on" data-f="all">All</button>
+      <button class="chip" data-f="suv">SUVs</button>
+      <button class="chip" data-f="saloon">Saloons</button>
+      <button class="chip" data-f="hatch">Hatchbacks</button>
+      <button class="chip" data-f="ev">Electric</button>
+      <select class="sort" id="sort">
+        <option value="none">Sort: featured</option>
+        <option value="asc">Price: low to high</option>
+        <option value="desc">Price: high to low</option>
+      </select>
+    </div>
+    <div class="cars" id="cars"></div>
+    <p class="none" id="none" style="display:none">Nothing in this category right now. Try another filter or ask us about a car you have in mind.</p>
+  </div>
+</section>
+
+<section class="block" id="how" style="background:#fff; border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>Four steps, no surprises</h2>
+    <p class="sub">Most people are driving away within a day.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Pick a car</h3><p>Browse online or call us. We'll tell you honestly if a car has any issues.</p></div>
+      <div class="step"><div class="n">2</div><h3>Test drive</h3><p>Come to Acton or we bring the car to you. Take your time.</p></div>
+      <div class="step"><div class="n">3</div><h3>Agree the price</h3><p>Part-exchange, finance or cash. The total is on paper before you sign anything.</p></div>
+      <div class="step"><div class="n">4</div><h3>Drive away</h3><p>Paperwork done, tank full and a 12-month warranty in your glovebox.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="finance">
+  <div class="wrap calc">
+    <div>
+      <div class="eyebrow">Finance</div>
+      <h2>See what you'd pay each month</h2>
+      <p class="sub">Use the sliders for a rough idea. Final rates depend on your circumstances, and we'll confirm them in writing.</p>
+      <p style="color:var(--muted); font-size:.9rem;">Illustrative only. Not a credit offer.</p>
+    </div>
+    <div class="panel">
+      <div>
+        <label for="price">Car price: <b id="priceOut">£18,000</b></label>
+        <input type="range" id="price" min="5000" max="40000" step="500" value="18000">
+      </div>
+      <div>
+        <label for="deposit">Deposit: <b id="depOut">£2,000</b></label>
+        <input type="range" id="deposit" min="0" max="10000" step="250" value="2000">
+      </div>
+      <div>
+        <label for="term">Term</label>
+        <select id="term">
+          <option value="36">36 months</option>
+          <option value="48" selected>48 months</option>
+          <option value="60">60 months</option>
+        </select>
+      </div>
+      <div class="result"><span id="monthly">£0</span><small>per month (example rate 8.9% APR)</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="reviews">
+  <div class="wrap">
+    <div class="eyebrow">Reviews</div>
+    <h2>In their words</h2>
+    <p class="sub">Sample reviews for this demo.</p>
+    <div class="reviews">
+      <div class="rev"><div class="stars">★★★★★</div><p>"Went in to look at one car and left with another one, which turned out to be the better choice. Nobody pushed me."</p><b>Priya, Ealing</b></div>
+      <div class="rev"><div class="stars">★★★★★</div><p>"They took my old car as part exchange and gave me a fair number straight away. The delivery driver was lovely too."</p><b>Tom, Chiswick</b></div>
+      <div class="rev"><div class="stars">★★★★☆</div><p>"Finance approval took an afternoon. Only thing I'd change is that the car park is small on Saturdays."</p><b>Ahmed, Hammersmith</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="block faq" id="faq">
+  <div class="wrap" style="max-width:820px;">
+    <div class="eyebrow">Questions</div>
+    <h2>Things people ask us</h2>
+    <p class="sub">If yours isn't here, send us a message below.</p>
+    <details><summary>Can I bring my own mechanic to check the car?</summary><p>Yes, of course. Let us know a day ahead and we'll make the car available.</p></details>
+    <details><summary>What does the 12-month warranty cover?</summary><p>Mechanical and electrical faults that were present at sale. Wear items like tyres and brake pads are not included.</p></details>
+    <details><summary>Do you take cars I've already paid off?</summary><p>Yes. If you have the V5C and a settlement letter if needed, we can usually do part exchange the same day.</p></details>
+  </div>
+</section>
+
+<section class="block" id="visit" style="padding-top:30px;">
+  <div class="wrap visit">
+    <div class="info">
+      <div class="eyebrow">Visit or message</div>
+      <h2>We're on Acton High Street</h2>
+      <p>Address: <b>22 Example Street, Acton, London W3 (fictional)</b></p>
+      <p>Phone: <b>020 0000 0000 (demo number)</b></p>
+      <p>Open Mon–Sat 9:00–19:00, Sunday 10:00–16:00.</p>
+      <p>Test drives are easiest booked a day ahead, but walk-ins are welcome.</p>
+    </div>
+    <form class="enq" id="enq">
+      <input type="text" name="name" placeholder="Your name" required>
+      <input type="email" name="email" placeholder="Email" required>
+      <select name="topic" required>
+        <option value="">What can we help with?</option>
+        <option>I'd like to test drive a car</option>
+        <option>Part-exchange valuation</option>
+        <option>Finance question</option>
+        <option>Something else</option>
+      </select>
+      <textarea name="msg" placeholder="Tell us a bit about what you're looking for"></textarea>
+      <button class="btn btn-main" type="submit">Send message</button>
+      <div class="ok" id="enqOk"></div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Millbank Motors is a fictional demo business. Names, addresses and figures are made up.</span>
+    <details style="flex-basis:100%"><summary style="cursor:pointer">Photo credits</summary><p>Photos from Wikimedia Commons, resized and cropped. Illustrative only; these cars are not for sale here.</p><ul style="padding-left:18px"><li><a href="https://commons.wikimedia.org/wiki/File:Budget_cars_for_new_driver_uae.webp">Budget cars for new driver uae</a> — Menonsarath2424, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Volvo_XC60_T6_AWD_R-Design_(II)_%E2%80%93_f_02042021.jpg">Volvo XC60 T6 AWD R-Design (II) – f 02042021</a> — © M 93, <a href="https://creativecommons.org/licenses/by-sa/3.0/de/deed.en">CC BY-SA 3.0 de</a></li><li><a href="https://commons.wikimedia.org/wiki/File:BMW_3_series_sedan_2017.jpg">BMW 3 series sedan 2017</a> — Chands99, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Volkswagen_Golf_VII_GTI_(2019)_(52186045886).jpg">Volkswagen Golf VII GTI (2019) (52186045886)</a> — Charles from Port Chester, New York, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Tesla_Model_3_Standard.jpg">Tesla Model 3 Standard</a> — Wlb5V, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Moscow,_Range_Rover_Evoque_white,_Aug_2025_01.jpg">Moscow, Range Rover Evoque white, Aug 2025 01</a> — Retired electrician, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Moscow,_Mercedes_C250_blue,_Feb_2026_01.jpg">Moscow, Mercedes C250 blue, Feb 2026 01</a> — Retired electrician, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Kia_Niro_EV_(2021)_IMG_5313.jpg">Kia Niro EV (2021) IMG 5313</a> — Alexander Migl, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Ford_Fiesta_ST-Line_(VII,_Facelift)_%E2%80%93_f_30012023.jpg">Ford Fiesta ST-Line (VII, Facelift) – f 30012023</a> — © M 93, <a href="https://creativecommons.org/licenses/by-sa/3.0/de/deed.en">CC BY-SA 3.0 de</a></li></ul></details>
+  </div>
+</footer>
+
+<script>
+  const cars = [
+    { name:'Volvo XC60 T6 R-Design', year:2021, miles:'34,200 mi', price:31990, type:'suv', img:'volvo-xc60', badge:'Inspected' },
+    { name:'BMW 320d', year:2017, miles:'58,500 mi', price:13450, type:'saloon', img:'bmw-3', badge:'Just in' },
+    { name:'VW Golf GTI Performance', year:2019, miles:'48,100 mi', price:16900, type:'hatch', img:'vw-golf', badge:'Popular' },
+    { name:'Tesla Model 3', year:2024, miles:'9,800 mi', price:31800, type:'ev', img:'tesla-3', badge:'Electric' },
+    { name:'Range Rover Evoque', year:2020, miles:'42,000 mi', price:24500, type:'suv', img:'evoque', badge:'Inspected' },
+    { name:'Mercedes C250', year:2017, miles:'47,300 mi', price:16300, type:'saloon', img:'mercedes-c', badge:'One owner' },
+    { name:'Kia Niro EV', year:2021, miles:'29,000 mi', price:17900, type:'ev', img:'kia-niro', badge:'Electric' },
+    { name:'Ford Fiesta ST-Line', year:2022, miles:'19,400 mi', price:14750, type:'hatch', img:'ford-fiesta', badge:'Value pick' }
+  ];
+
+  let filter = 'all', sortMode = 'none';
+  const grid = document.getElementById('cars');
+  const none = document.getElementById('none');
+
+  function render() {
+    let list = cars.filter(c => filter === 'all' || c.type === filter);
+    if (sortMode === 'asc') list = [...list].sort((a,b) => a.price - b.price);
+    if (sortMode === 'desc') list = [...list].sort((a,b) => b.price - a.price);
+    grid.innerHTML = '';
+    none.style.display = list.length ? 'none' : 'block';
+    list.forEach((c, i) => {
+      const el = document.createElement('article');
+      el.className = 'car';
+      el.innerHTML = `
+        <div class="pic">
+          <img src="assets/${c.img}.jpg" alt="${c.name}"><span class="badge">${c.badge}</span>
+        </div>
+        <div class="body">
+          <h3>${c.name}</h3>
+          <div class="specs">${c.year} · ${c.miles}</div>
+          <div class="foot">
+            <div class="price">£${c.price.toLocaleString('en-GB')}<small>incl. 12-month warranty</small></div>
+            <button class="btn-sm">Ask about this</button>
+          </div>
+        </div>`;
+      el.querySelector('.btn-sm').onclick = () => {
+        document.querySelector('select[name=topic]').value = "I'd like to test drive a car";
+        document.getElementById('visit').scrollIntoView({behavior:'smooth'});
+      };
+      grid.appendChild(el);
+      setTimeout(() => el.classList.add('in'), 60 + i * 70);
+    });
+  }
+
+  document.querySelectorAll('#filters .chip').forEach(btn => {
+    btn.onclick = () => {
+      filter = btn.dataset.f;
+      document.querySelectorAll('#filters .chip').forEach(b => b.classList.toggle('on', b === btn));
+      render();
+    };
+  });
+  document.getElementById('sort').onchange = e => { sortMode = e.target.value; render(); };
+
+  const $ = id => document.getElementById(id);
+  const fmt = n => '£' + Math.round(n).toLocaleString('en-GB');
+  function updateFinance() {
+    const p = +$('price').value, d = Math.min(+$('deposit').value, p);
+    $('priceOut').textContent = fmt(p);
+    $('depOut').textContent = fmt(d);
+    const n = +$('term').value, r = 0.089 / 12, principal = p - d;
+    const m = principal * r / (1 - Math.pow(1 + r, -n));
+    $('monthly').textContent = fmt(m);
+  }
+  ['price','deposit','term'].forEach(id => $(id).addEventListener('input', updateFinance));
+  updateFinance();
+
+  $('menuBtn').onclick = () => $('nav').classList.toggle('open');
+  document.querySelectorAll('#nav a').forEach(a => a.onclick = () => $('nav').classList.remove('open'));
+
+  $('enq').addEventListener('submit', e => {
+    e.preventDefault();
+    $('enqOk').textContent = 'Thanks, we got it. This is a demo, so nothing was actually sent.';
+    e.target.reset();
+  });
+
+  render();
+</script>
+</body>
+</html>
